@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Proveedores | Ferretería San Isidro</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: Arial, Helvetica, sans-serif; }
+        body { background: #f3f4f6; color: #1f2937; }
+        header { background: #1f2937; color: white; padding: 18px 40px; display: flex; justify-content: space-between; align-items: center; }
+        .logo { font-size: 24px; font-weight: bold; }
+        .logo span { color: #facc15; }
+        nav a { color: white; text-decoration: none; margin-left: 25px; font-weight: bold; }
+        nav a:hover { color: #facc15; }
+        .container { width: 90%; max-width: 1150px; margin: 35px auto; }
+        .section-title { margin-bottom: 20px; font-size: 26px; border-left: 6px solid #facc15; padding-left: 12px; }
+        .formulario { background: white; padding: 24px; border-radius: 14px; box-shadow: 0 4px 12px rgba(0,0,0,0.08); margin-bottom: 35px; }
+        input { padding: 11px; margin: 8px 8px 8px 0; border: 1px solid #d1d5db; border-radius: 8px; width: 260px; }
+        button { background: #facc15; color: #111827; border: none; padding: 11px 18px; border-radius: 8px; font-weight: bold; cursor: pointer; margin: 8px 8px 8px 0; }
+        button:hover { background: #eab308; }
+        .btn-dark { background: #1f2937; color: white; }
+        .btn-edit { background: #2563eb; color: white; }
+        .btn-danger { background: #dc2626; color: white; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; }
+        .proveedor-card { background: white; border-radius: 14px; padding: 22px; box-shadow: 0 4px 12px rgba(0,0,0,0.08); border-top: 5px solid #facc15; }
+        .proveedor-card h3 { margin-bottom: 10px; }
+        .proveedor-card p { margin: 6px 0; color: #4b5563; }
+        .mensaje-exito { background: #dcfce7; color: #166534; padding: 12px; border-radius: 10px; font-weight: bold; margin-top: 12px; }
+        .mensaje-error { background: #fee2e2; color: #991b1b; padding: 12px; border-radius: 10px; font-weight: bold; margin-top: 12px; }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="logo">Ferretería <span>San Isidro</span></div>
+    <nav>
+        <a href="dashboard.html">Inicio</a>
+        <a href="productos.html">Productos</a>
+        <a href="proveedores.html">Proveedores</a>
+        <a href="#" onclick="cerrarSesion()">Salir</a>
+    </nav>
+</header>
+
+<main class="container">
+
+    <h2 class="section-title">Gestión de proveedores</h2>
+
+    <div class="formulario">
+        <h3 id="tituloFormulario">Agregar proveedor</h3>
+
+        <input type="hidden" id="id_proveedor">
+
+        <input type="text" id="nombre" placeholder="Nombre del proveedor">
+        <input type="text" id="telefono" placeholder="Teléfono">
+        <input type="text" id="direccion" placeholder="Dirección">
+
+        <br>
+
+        <button onclick="guardarProveedor()">Guardar proveedor</button>
+        <button class="btn-dark" onclick="limpiarFormulario()">Limpiar</button>
+
+        <div id="mensajeCrud"></div>
+    </div>
+
+    <h2 class="section-title">Proveedores registrados</h2>
+
+    <button onclick="listarProveedores()">Actualizar listado</button>
+
+    <div class="grid" id="proveedoresVista"></div>
+
+</main>
+
+<script>
+    if (!localStorage.getItem("tokenJWT")) {
+        window.location.href = "index.html";
+    }
+
+    function cerrarSesion() {
+        localStorage.clear();
+        window.location.href = "index.html";
+    }
+
+    function limpiarTexto(texto) {
+        if (texto === null || texto === undefined) return "";
+        return String(texto).replace(/'/g, "\\'");
+    }
+
+    async function listarProveedores() {
+        try {
+            const respuesta = await fetch("/proveedores");
+            const data = await respuesta.json();
+
+            const contenedor = document.getElementById("proveedoresVista");
+            contenedor.innerHTML = "";
+
+            data.forEach(proveedor => {
+                contenedor.innerHTML += `
+                    <div class="proveedor-card">
+                        <h3>${proveedor.nombre}</h3>
+                        <p><strong>ID:</strong> ${proveedor.id_proveedor}</p>
+                        <p><strong>Teléfono:</strong> ${proveedor.telefono || "Sin registro"}</p>
+                        <p><strong>Dirección:</strong> ${proveedor.direccion || "Sin registro"}</p>
+
+                        <button class="btn-edit" onclick="cargarProveedorEditar(
+                            ${proveedor.id_proveedor},
+                            '${limpiarTexto(proveedor.nombre)}',
+                            '${limpiarTexto(proveedor.telefono)}',
+                            '${limpiarTexto(proveedor.direccion)}'
+                        )">Editar</button>
+
+                        <button class="btn-danger" onclick="eliminarProveedor(${proveedor.id_proveedor})">
+                            Eliminar
+                        </button>
+                    </div>
+                `;
+            });
+
+        } catch (error) {
+            document.getElementById("proveedoresVista").innerHTML =
+                `<div class="mensaje-error">Error al consultar proveedores.</div>`;
+        }
+    }
+
+    async function guardarProveedor() {
+        const id_proveedor = document.getElementById("id_proveedor").value;
+
+        const proveedor = {
+            nombre: document.getElementById("nombre").value,
+            telefono: document.getElementById("telefono").value,
+            direccion: document.getElementById("direccion").value
+        };
+
+        if (!proveedor.nombre) {
+            document.getElementById("mensajeCrud").innerHTML =
+                `<div class="mensaje-error">El nombre del proveedor es obligatorio.</div>`;
+            return;
+        }
+
+        let url = "/proveedores";
+        let metodo = "POST";
+
+        if (id_proveedor) {
+            url = `/proveedores/${id_proveedor}`;
+            metodo = "PUT";
+        }
+
+        const respuesta = await fetch(url, {
+            method: metodo,
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(proveedor)
+        });
+
+        const data = await respuesta.json();
+
+        if (respuesta.ok) {
+            document.getElementById("mensajeCrud").innerHTML =
+                `<div class="mensaje-exito">${data.mensaje}</div>`;
+            limpiarFormulario();
+            listarProveedores();
+        } else {
+            document.getElementById("mensajeCrud").innerHTML =
+                `<div class="mensaje-error">${data.detail}</div>`;
+        }
+    }
+
+    function cargarProveedorEditar(id, nombre, telefono, direccion) {
+        document.getElementById("tituloFormulario").textContent = "Editar proveedor";
+        document.getElementById("id_proveedor").value = id;
+        document.getElementById("nombre").value = nombre;
+        document.getElementById("telefono").value = telefono;
+        document.getElementById("direccion").value = direccion;
+        window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    async function eliminarProveedor(id_proveedor) {
+        if (!confirm("¿Está seguro de eliminar este proveedor?")) {
+            return;
+        }
+
+        const respuesta = await fetch(`/proveedores/${id_proveedor}`, {
+            method: "DELETE"
+        });
+
+        const data = await respuesta.json();
+
+        if (respuesta.ok) {
+            document.getElementById("mensajeCrud").innerHTML =
+                `<div class="mensaje-exito">${data.mensaje}</div>`;
+            listarProveedores();
+        } else {
+            document.getElementById("mensajeCrud").innerHTML =
+                `<div class="mensaje-error">${data.detail}</div>`;
+        }
+    }
+
+    function limpiarFormulario() {
+        document.getElementById("tituloFormulario").textContent = "Agregar proveedor";
+        document.getElementById("id_proveedor").value = "";
+        document.getElementById("nombre").value = "";
+        document.getElementById("telefono").value = "";
+        document.getElementById("direccion").value = "";
+    }
+
+    listarProveedores();
+</script>
+
+</body>
+</html>

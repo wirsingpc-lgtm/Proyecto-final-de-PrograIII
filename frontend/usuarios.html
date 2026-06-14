@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Usuarios | Ferretería San Isidro</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: Arial, Helvetica, sans-serif; }
+        body { background: #f3f4f6; color: #1f2937; }
+        header { background: #1f2937; color: white; padding: 18px 40px; display: flex; justify-content: space-between; align-items: center; }
+        .logo { font-size: 24px; font-weight: bold; }
+        .logo span { color: #facc15; }
+        nav a { color: white; text-decoration: none; margin-left: 25px; font-weight: bold; }
+        nav a:hover { color: #facc15; }
+        .container { width: 90%; max-width: 1150px; margin: 35px auto; }
+        .section-title { margin-bottom: 20px; font-size: 26px; border-left: 6px solid #facc15; padding-left: 12px; }
+        .formulario { background: white; padding: 24px; border-radius: 14px; box-shadow: 0 4px 12px rgba(0,0,0,0.08); margin-bottom: 35px; }
+        input, select { padding: 11px; margin: 8px 8px 8px 0; border: 1px solid #d1d5db; border-radius: 8px; width: 240px; }
+        button { background: #facc15; color: #111827; border: none; padding: 11px 18px; border-radius: 8px; font-weight: bold; cursor: pointer; margin: 8px 8px 8px 0; }
+        button:hover { background: #eab308; }
+        .btn-dark { background: #1f2937; color: white; }
+        .btn-edit { background: #2563eb; color: white; }
+        .btn-danger { background: #dc2626; color: white; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; }
+        .usuario-card { background: white; border-radius: 14px; padding: 22px; box-shadow: 0 4px 12px rgba(0,0,0,0.08); border-top: 5px solid #facc15; }
+        .usuario-card h3 { margin-bottom: 10px; }
+        .usuario-card p { margin: 6px 0; color: #4b5563; }
+        .rol { display: inline-block; background: #dcfce7; color: #166534; padding: 5px 10px; border-radius: 20px; font-weight: bold; margin-top: 8px; }
+        .mensaje-exito { background: #dcfce7; color: #166534; padding: 12px; border-radius: 10px; font-weight: bold; margin-top: 12px; }
+        .mensaje-error { background: #fee2e2; color: #991b1b; padding: 12px; border-radius: 10px; font-weight: bold; margin-top: 12px; }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="logo">Ferretería <span>San Isidro</span></div>
+    <nav>
+        <a href="dashboard.html">Inicio</a>
+        <a href="usuarios.html">Usuarios</a>
+        <a href="productos.html">Productos</a>
+        <a href="proveedores.html">Proveedores</a>
+        <a href="#" onclick="cerrarSesion()">Salir</a>
+    </nav>
+</header>
+
+<main class="container">
+
+    <h2 class="section-title">Gestión de usuarios</h2>
+
+    <div class="formulario">
+        <h3 id="tituloFormulario">Agregar usuario</h3>
+
+        <input type="hidden" id="id_usuario">
+
+        <input type="text" id="nombre" placeholder="Nombre completo">
+        <input type="text" id="usuario" placeholder="Usuario">
+        <input type="text" id="password" placeholder="Contraseña">
+
+        <select id="rol">
+            <option value="ADMIN">Administrador</option>
+            <option value="VENDEDOR">Vendedor</option>
+            <option value="BODEGUERO">Bodeguero</option>
+        </select>
+
+        <br>
+
+        <button onclick="guardarUsuario()">Guardar usuario</button>
+        <button class="btn-dark" onclick="limpiarFormulario()">Limpiar</button>
+
+        <div id="mensajeCrud"></div>
+    </div>
+
+    <h2 class="section-title">Usuarios registrados</h2>
+
+    <button onclick="listarUsuarios()">Actualizar listado</button>
+
+    <div class="grid" id="usuariosVista"></div>
+
+</main>
+
+<script>
+    if (!localStorage.getItem("tokenJWT")) {
+        window.location.href = "index.html";
+    }
+
+    const rolActivo = localStorage.getItem("rolUsuario");
+
+    if (rolActivo !== "ADMIN") {
+        alert("Solo el administrador puede gestionar usuarios.");
+        window.location.href = "dashboard.html";
+    }
+
+    function cerrarSesion() {
+        localStorage.clear();
+        window.location.href = "index.html";
+    }
+
+    function limpiarTexto(texto) {
+        if (texto === null || texto === undefined) return "";
+        return String(texto).replace(/'/g, "\\'");
+    }
+
+    async function listarUsuarios() {
+        try {
+            const respuesta = await fetch("/usuarios");
+            const data = await respuesta.json();
+
+            const contenedor = document.getElementById("usuariosVista");
+            contenedor.innerHTML = "";
+
+            data.forEach(usuario => {
+                contenedor.innerHTML += `
+                    <div class="usuario-card">
+                        <h3>${usuario.nombre}</h3>
+                        <p><strong>ID:</strong> ${usuario.id_usuario}</p>
+                        <p><strong>Usuario:</strong> ${usuario.usuario}</p>
+                        <p><strong>Contraseña:</strong> ${usuario.password}</p>
+                        <span class="rol">${usuario.rol}</span>
+
+                        <br><br>
+
+                        <button class="btn-edit" onclick="cargarUsuarioEditar(
+                            ${usuario.id_usuario},
+                            '${limpiarTexto(usuario.nombre)}',
+                            '${limpiarTexto(usuario.usuario)}',
+                            '${limpiarTexto(usuario.password)}',
+                            '${limpiarTexto(usuario.rol)}'
+                        )">Editar</button>
+
+                        <button class="btn-danger" onclick="eliminarUsuario(${usuario.id_usuario})">
+                            Eliminar
+                        </button>
+                    </div>
+                `;
+            });
+
+        } catch (error) {
+            document.getElementById("usuariosVista").innerHTML =
+                `<div class="mensaje-error">Error al consultar usuarios.</div>`;
+        }
+    }
+
+    async function guardarUsuario() {
+        const id_usuario = document.getElementById("id_usuario").value;
+
+        const usuario = {
+            nombre: document.getElementById("nombre").value,
+            usuario: document.getElementById("usuario").value,
+            password: document.getElementById("password").value,
+            rol: document.getElementById("rol").value
+        };
+
+        if (!usuario.nombre || !usuario.usuario || !usuario.password || !usuario.rol) {
+            document.getElementById("mensajeCrud").innerHTML =
+                `<div class="mensaje-error">Complete todos los campos correctamente.</div>`;
+            return;
+        }
+
+        let url = "/usuarios";
+        let metodo = "POST";
+
+        if (id_usuario) {
+            url = `/usuarios/${id_usuario}`;
+            metodo = "PUT";
+        }
+
+        const respuesta = await fetch(url, {
+            method: metodo,
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(usuario)
+        });
+
+        const data = await respuesta.json();
+
+        if (respuesta.ok) {
+            document.getElementById("mensajeCrud").innerHTML =
+                `<div class="mensaje-exito">${data.mensaje}</div>`;
+            limpiarFormulario();
+            listarUsuarios();
+        } else {
+            document.getElementById("mensajeCrud").innerHTML =
+                `<div class="mensaje-error">${data.detail}</div>`;
+        }
+    }
+
+    function cargarUsuarioEditar(id, nombre, usuario, password, rol) {
+        document.getElementById("tituloFormulario").textContent = "Editar usuario";
+        document.getElementById("id_usuario").value = id;
+        document.getElementById("nombre").value = nombre;
+        document.getElementById("usuario").value = usuario;
+        document.getElementById("password").value = password;
+        document.getElementById("rol").value = rol;
+        window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    async function eliminarUsuario(id_usuario) {
+        if (!confirm("¿Está seguro de eliminar este usuario?")) {
+            return;
+        }
+
+        const respuesta = await fetch(`/usuarios/${id_usuario}`, {
+            method: "DELETE"
+        });
+
+        const data = await respuesta.json();
+
+        if (respuesta.ok) {
+            document.getElementById("mensajeCrud").innerHTML =
+                `<div class="mensaje-exito">${data.mensaje}</div>`;
+            listarUsuarios();
+        } else {
+            document.getElementById("mensajeCrud").innerHTML =
+                `<div class="mensaje-error">${data.detail}</div>`;
+        }
+    }
+
+    function limpiarFormulario() {
+        document.getElementById("tituloFormulario").textContent = "Agregar usuario";
+        document.getElementById("id_usuario").value = "";
+        document.getElementById("nombre").value = "";
+        document.getElementById("usuario").value = "";
+        document.getElementById("password").value = "";
+        document.getElementById("rol").value = "ADMIN";
+    }
+
+    listarUsuarios();
+</script>
+
+</body>
+</html>

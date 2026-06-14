@@ -1,0 +1,85 @@
+http:
+  routers:
+    productos-router:
+      rule: "Path(`/productos`) || PathPrefix(`/productos/`)"
+      service: productos-service
+      entryPoints:
+        - web
+      priority: 20
+
+    proveedores-router:
+      rule: "Path(`/proveedores`) || PathPrefix(`/proveedores/`)"
+      service: productos-service
+      entryPoints:
+        - web
+      priority: 20
+
+    usuarios-router:
+      rule: "Path(`/usuarios`) || PathPrefix(`/usuarios/`)"
+      service: productos-service
+      entryPoints:
+        - web
+      priority: 20
+
+    compras-router:
+      rule: "Path(`/compras`) || PathPrefix(`/compras/`)"
+      service: productos-service
+      entryPoints:
+        - web
+      priority: 20
+
+    ventas-router:
+      rule: "Path(`/ventas`) || PathPrefix(`/ventas/`)"
+      service: productos-service
+      entryPoints:
+        - web
+      priority: 20
+
+    reportes-router:
+      rule: "Path(`/reportes`) || PathPrefix(`/reportes/`)"
+      service: productos-service
+      entryPoints:
+        - web
+      priority: 20
+
+    auth-router:
+      rule: "Path(`/auth`) || PathPrefix(`/auth/`)"
+      service: auth-service
+      entryPoints:
+        - web
+      priority: 20
+
+    graphql-router:
+      rule: "Path(`/graphql`) || PathPrefix(`/graphql/`)"
+      service: graphql-service
+      entryPoints:
+        - web
+      priority: 20
+
+    frontend-router:
+      rule: "PathPrefix(`/`)"
+      service: frontend-service
+      entryPoints:
+        - web
+      priority: 1
+
+  services:
+    productos-service:
+      loadBalancer:
+        servers:
+          - url: "http://productos-api:8000"
+
+    auth-service:
+      loadBalancer:
+        servers:
+          - url: "http://auth-api:8000"
+
+    graphql-service:
+      loadBalancer:
+        servers:
+          - url: "http://graphql-api:8000"
+
+    frontend-service:
+      loadBalancer:
+        servers:
+          - url: "http://frontend:80"

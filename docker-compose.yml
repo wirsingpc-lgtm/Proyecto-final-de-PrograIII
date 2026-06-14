@@ -1,0 +1,74 @@
+services:
+  gateway:
+    image: traefik:v3.0
+    container_name: gateway
+    command:
+      - "--entrypoints.web.address=:80"
+      - "--providers.file.filename=/etc/traefik/traefik_dynamic.yml"
+      - "--api.dashboard=true"
+      - "--api.insecure=true"
+    ports:
+      - "8088:80"
+      - "8080:8080"
+    volumes:
+      - "./traefik_dynamic.yml:/etc/traefik/traefik_dynamic.yml"
+    depends_on:
+      - productos-api
+      - auth-api
+      - graphql-api
+      - frontend
+
+  mysql-db:
+    image: mysql:8.0
+    container_name: mysql-db
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: ferreteria_san_isidro
+    ports:
+      - "3307:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql
+
+  phpmyadmin:
+    image: phpmyadmin:latest
+    container_name: phpmyadmin-docker
+    restart: always
+    ports:
+      - "8081:80"
+    environment:
+      PMA_HOST: mysql-db
+      PMA_PORT: 3306
+      MYSQL_ROOT_PASSWORD: root
+    depends_on:
+      - mysql-db
+
+  productos-api:
+    build: ./productos-api
+    container_name: productos-api
+    ports:
+      - "8001:8000"
+    depends_on:
+      - mysql-db
+
+  auth-api:
+    build: ./auth-api
+    container_name: auth-api
+    ports:
+      - "8002:8000"
+
+  graphql-api:
+    build: ./graphql-api
+    container_name: graphql-api
+    ports:
+      - "8003:8000"
+
+  frontend:
+    build: ./frontend
+    container_name: frontend
+    ports:
+      - "8090:80"
+
+volumes:
+  mysql_data:

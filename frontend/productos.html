@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Productos | Ferretería San Isidro</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: Arial, Helvetica, sans-serif;
+        }
+
+        body {
+            background: #f3f4f6;
+            color: #1f2937;
+        }
+
+        header {
+            background: #1f2937;
+            color: white;
+            padding: 18px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        .logo span {
+            color: #facc15;
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            margin-left: 25px;
+            font-weight: bold;
+        }
+
+        nav a:hover {
+            color: #facc15;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 1200px;
+            margin: 35px auto;
+        }
+
+        .section-title {
+            margin-bottom: 20px;
+            font-size: 26px;
+            border-left: 6px solid #facc15;
+            padding-left: 12px;
+        }
+
+        .formulario {
+            background: white;
+            padding: 24px;
+            border-radius: 14px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            margin-bottom: 35px;
+        }
+
+        input, select {
+            padding: 11px;
+            margin: 8px 8px 8px 0;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            width: 220px;
+        }
+
+        button {
+            background: #facc15;
+            color: #111827;
+            border: none;
+            padding: 11px 18px;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            margin: 8px 8px 8px 0;
+        }
+
+        button:hover {
+            background: #eab308;
+        }
+
+        .btn-dark {
+            background: #1f2937;
+            color: white;
+        }
+
+        .btn-edit {
+            background: #2563eb;
+            color: white;
+        }
+
+        .btn-danger {
+            background: #dc2626;
+            color: white;
+        }
+
+        .productos {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(245px, 1fr));
+            gap: 20px;
+        }
+
+        .producto-card {
+            background: white;
+            border-radius: 14px;
+            padding: 22px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            border-top: 5px solid #facc15;
+        }
+
+        .producto-card h3 {
+            margin-bottom: 8px;
+        }
+
+        .producto-card p {
+            margin: 5px 0;
+            color: #4b5563;
+        }
+
+        .stock {
+            display: inline-block;
+            background: #dcfce7;
+            color: #166534;
+            padding: 5px 10px;
+            border-radius: 20px;
+            margin-top: 8px;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        .precio {
+            font-size: 22px;
+            color: #b45309;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+
+        .mensaje-exito {
+            background: #dcfce7;
+            color: #166534;
+            padding: 12px;
+            border-radius: 10px;
+            font-weight: bold;
+            margin-top: 12px;
+        }
+
+        .mensaje-error {
+            background: #fee2e2;
+            color: #991b1b;
+            padding: 12px;
+            border-radius: 10px;
+            font-weight: bold;
+            margin-top: 12px;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="logo">Ferretería <span>San Isidro</span></div>
+    <nav>
+        <a href="dashboard.html">Inicio</a>
+        <a href="productos.html">Productos</a>
+        <a href="graphql.html">GraphQL</a>
+        <a href="#" onclick="cerrarSesion()">Salir</a>
+    </nav>
+</header>
+
+<main class="container">
+
+    <h2 class="section-title">Gestión de productos</h2>
+
+    <div class="formulario">
+        <h3 id="tituloFormulario">Agregar producto</h3>
+
+        <input type="hidden" id="id_producto">
+
+        <input type="text" id="codigo" placeholder="Código">
+        <input type="text" id="nombre" placeholder="Nombre del producto">
+
+        <select id="id_categoria">
+            <option value="1">Electricidad</option>
+            <option value="2">Fontanería</option>
+            <option value="3">Herramientas</option>
+            <option value="4">Pinturas</option>
+            <option value="5">Construcción</option>
+        </select>
+
+        <input type="number" id="stock" placeholder="Stock">
+        <input type="number" id="precio_venta" placeholder="Precio de venta" step="0.01">
+
+        <br>
+
+        <button onclick="guardarProducto()">Guardar producto</button>
+        <button class="btn-dark" onclick="limpiarFormulario()">Limpiar</button>
+
+        <div id="mensajeCrud"></div>
+    </div>
+
+    <h2 class="section-title">Productos registrados en MySQL</h2>
+
+    <button onclick="listarProductos()">Actualizar listado</button>
+
+    <div class="productos" id="productosVista"></div>
+
+</main>
+
+<script>
+    if (!localStorage.getItem("tokenJWT")) {
+        window.location.href = "index.html";
+    }
+
+    function cerrarSesion() {
+        localStorage.clear();
+        window.location.href = "index.html";
+    }
+
+    async function listarProductos() {
+        try {
+            const respuesta = await fetch("/productos");
+            const data = await respuesta.json();
+
+            const contenedor = document.getElementById("productosVista");
+            contenedor.innerHTML = "";
+
+            data.forEach(producto => {
+                contenedor.innerHTML += `
+                    <div class="producto-card">
+                        <h3>${producto.nombre}</h3>
+                        <p><strong>ID:</strong> ${producto.id_producto}</p>
+                        <p><strong>Código:</strong> ${producto.codigo}</p>
+                        <p><strong>Categoría:</strong> ${producto.categoria}</p>
+                        <span class="stock">Stock: ${producto.stock}</span>
+                        <div class="precio">Q${producto.precio_venta}</div>
+
+                        <button class="btn-edit" onclick="cargarProductoEditar(
+                            ${producto.id_producto},
+                            '${producto.codigo}',
+                            '${producto.nombre}',
+                            ${producto.id_categoria},
+                            ${producto.stock},
+                            ${producto.precio_venta}
+                        )">Editar</button>
+
+                        <button class="btn-danger" onclick="eliminarProducto(${producto.id_producto})">
+                            Eliminar
+                        </button>
+                    </div>
+                `;
+            });
+
+        } catch (error) {
+            document.getElementById("productosVista").innerHTML =
+                `<div class="mensaje-error">Error al consultar productos.</div>`;
+        }
+    }
+
+    async function guardarProducto() {
+        const id_producto = document.getElementById("id_producto").value;
+
+        const producto = {
+            codigo: document.getElementById("codigo").value,
+            nombre: document.getElementById("nombre").value,
+            id_categoria: parseInt(document.getElementById("id_categoria").value),
+            stock: parseInt(document.getElementById("stock").value),
+            precio_venta: parseFloat(document.getElementById("precio_venta").value)
+        };
+
+        if (!producto.codigo || !producto.nombre || isNaN(producto.stock) || isNaN(producto.precio_venta)) {
+            document.getElementById("mensajeCrud").innerHTML =
+                `<div class="mensaje-error">Complete todos los campos correctamente.</div>`;
+            return;
+        }
+
+        let url = "/productos";
+        let metodo = "POST";
+
+        if (id_producto) {
+            url = `/productos/${id_producto}`;
+            metodo = "PUT";
+        }
+
+        const respuesta = await fetch(url, {
+            method: metodo,
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(producto)
+        });
+
+        const data = await respuesta.json();
+
+        if (respuesta.ok) {
+            document.getElementById("mensajeCrud").innerHTML =
+                `<div class="mensaje-exito">${data.mensaje}</div>`;
+            limpiarFormulario();
+            listarProductos();
+        } else {
+            document.getElementById("mensajeCrud").innerHTML =
+                `<div class="mensaje-error">${data.detail}</div>`;
+        }
+    }
+
+    function cargarProductoEditar(id, codigo, nombre, id_categoria, stock, precio_venta) {
+        document.getElementById("tituloFormulario").textContent = "Editar producto";
+        document.getElementById("id_producto").value = id;
+        document.getElementById("codigo").value = codigo;
+        document.getElementById("nombre").value = nombre;
+        document.getElementById("id_categoria").value = id_categoria;
+        document.getElementById("stock").value = stock;
+        document.getElementById("precio_venta").value = precio_venta;
+        window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    async function eliminarProducto(id_producto) {
+        if (!confirm("¿Está seguro de eliminar este producto?")) {
+            return;
+        }
+
+        const respuesta = await fetch(`/productos/${id_producto}`, {
+            method: "DELETE"
+        });
+
+        const data = await respuesta.json();
+
+        if (respuesta.ok) {
+            document.getElementById("mensajeCrud").innerHTML =
+                `<div class="mensaje-exito">${data.mensaje}</div>`;
+            listarProductos();
+        } else {
+            document.getElementById("mensajeCrud").innerHTML =
+                `<div class="mensaje-error">${data.detail}</div>`;
+        }
+    }
+
+    function limpiarFormulario() {
+        document.getElementById("tituloFormulario").textContent = "Agregar producto";
+        document.getElementById("id_producto").value = "";
+        document.getElementById("codigo").value = "";
+        document.getElementById("nombre").value = "";
+        document.getElementById("id_categoria").value = "1";
+        document.getElementById("stock").value = "";
+        document.getElementById("precio_venta").value = "";
+    }
+
+    listarProductos();
+</script>
+
+</body>
+</html>

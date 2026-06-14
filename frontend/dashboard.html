@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Panel Principal | Ferretería San Isidro</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: Arial, Helvetica, sans-serif;
+        }
+
+        body {
+            background: #f3f4f6;
+            color: #1f2937;
+        }
+
+        header {
+            background: #1f2937;
+            color: white;
+            padding: 18px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        .logo span {
+            color: #facc15;
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            margin-left: 25px;
+            font-weight: bold;
+        }
+
+        nav a:hover {
+            color: #facc15;
+        }
+
+        .hero {
+            background: linear-gradient(rgba(31,41,55,0.82), rgba(31,41,55,0.82));
+            color: white;
+            padding: 70px 40px;
+            text-align: center;
+        }
+
+        .hero h1 {
+            font-size: 42px;
+            margin-bottom: 15px;
+        }
+
+        .hero p {
+            font-size: 18px;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 1150px;
+            margin: 35px auto;
+        }
+
+        .usuario {
+            background: #111827;
+            color: white;
+            padding: 18px 25px;
+            border-radius: 14px;
+            margin-bottom: 28px;
+        }
+
+        .usuario span {
+            color: #facc15;
+            font-weight: bold;
+        }
+
+        .section-title {
+            margin-bottom: 20px;
+            font-size: 26px;
+            border-left: 6px solid #facc15;
+            padding-left: 12px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 22px;
+            margin-bottom: 35px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 16px;
+            padding: 28px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            transition: 0.2s;
+        }
+
+        .card:hover {
+            transform: translateY(-4px);
+        }
+
+        .icon {
+            font-size: 42px;
+            margin-bottom: 12px;
+        }
+
+        .card h3 {
+            margin-bottom: 10px;
+        }
+
+        .card p {
+            color: #4b5563;
+            line-height: 1.5;
+        }
+
+        .card a {
+            display: inline-block;
+            margin-top: 18px;
+            background: #facc15;
+            color: #111827;
+            padding: 11px 18px;
+            border-radius: 10px;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .card a:hover {
+            background: #eab308;
+        }
+
+        .tecnico {
+            margin-top: 40px;
+            display: none;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 20px;
+            background: #dcfce7;
+            color: #166534;
+            font-weight: bold;
+            margin-top: 8px;
+        }
+
+        footer {
+            background: #1f2937;
+            color: white;
+            text-align: center;
+            padding: 22px;
+            margin-top: 45px;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="logo">Ferretería <span>San Isidro</span></div>
+    <nav>
+        <a href="dashboard.html">Inicio</a>
+        <a href="#" onclick="cerrarSesion()">Salir</a>
+    </nav>
+</header>
+
+<section class="hero">
+    <h1 id="tituloPanel">Panel Principal</h1>
+    <p id="descripcionPanel">Sistema Web de Control de Inventario de Ferretería San Isidro</p>
+</section>
+
+<main class="container">
+
+    <div class="usuario">
+        Usuario activo: <span id="rolUsuario">ADMIN</span>
+        <div class="badge" id="descripcionRol">Acceso completo al sistema</div>
+    </div>
+
+    <h2 class="section-title">Módulos disponibles</h2>
+
+    <div class="grid" id="modulosSistema"></div>
+
+    <section class="tecnico" id="panelTecnico">
+        <h2 class="section-title">Panel técnico del proyecto</h2>
+
+        <div class="grid">
+            <div class="card">
+                <div class="icon">🔐</div>
+                <h3>Autenticación JWT</h3>
+                <p>Permite probar el login y la verificación del token desde Swagger.</p>
+                <a href="/auth/docs" target="_blank">Ver Swagger Auth</a>
+            </div>
+
+            <div class="card">
+                <div class="icon">📦</div>
+                <h3>Inventario API</h3>
+                <p>Documentación técnica del microservicio REST de inventario.</p>
+                <a href="/productos/docs" target="_blank">Ver Swagger Inventario</a>
+            </div>
+
+            <div class="card">
+                <div class="icon">📊</div>
+                <h3>GraphQL</h3>
+                <p>Panel GraphiQL para probar consultas avanzadas del sistema.</p>
+                <a href="graphql.html">Ver GraphQL</a>
+            </div>
+
+            <div class="card">
+                <div class="icon">🌐</div>
+                <h3>API Gateway</h3>
+                <p>Panel técnico de Traefik, encargado de centralizar las rutas.</p>
+                <a href="http://localhost:8080" target="_blank">Ver Traefik</a>
+            </div>
+
+            <div class="card">
+                <div class="icon">🗄️</div>
+                <h3>Base de datos</h3>
+                <p>phpMyAdmin conectado al MySQL de Docker.</p>
+                <a href="http://localhost:8081" target="_blank">Ver phpMyAdmin</a>
+            </div>
+        </div>
+    </section>
+
+</main>
+
+<footer>
+    Sistema Web de Control de Inventario | Ferretería San Isidro
+</footer>
+
+<script>
+    if (!localStorage.getItem("tokenJWT")) {
+        window.location.href = "index.html";
+    }
+
+    const rol = localStorage.getItem("rolUsuario") || "ADMIN";
+    document.getElementById("rolUsuario").textContent = rol;
+
+    const modulosPorRol = {
+        ADMIN: [
+            {
+                icono: "👥",
+                titulo: "Gestión de usuarios",
+                descripcion: "Administrar usuarios, roles y accesos del sistema.",
+                enlace: "usuarios.html",
+                boton: "Administrar"
+            },
+            {
+                icono: "📦",
+                titulo: "Gestión de productos",
+                descripcion: "Agregar, editar, eliminar y consultar productos registrados.",
+                enlace: "productos.html",
+                boton: "Ingresar"
+            },
+            {
+                icono: "📋",
+                titulo: "Control de inventario",
+                descripcion: "Consultar existencias y verificar productos con stock bajo.",
+                enlace: "productos.html",
+                boton: "Ver inventario"
+            },
+            {
+                icono: "🚚",
+                titulo: "Proveedores",
+                descripcion: "Administrar proveedores relacionados con los productos.",
+                enlace: "proveedores.html",
+                boton: "Gestionar"
+            },
+            {
+                icono: "📥",
+                titulo: "Compras",
+                descripcion: "Registrar entradas de productos realizadas a proveedores.",
+                enlace: "compras.html",
+                boton: "Registrar"
+            },
+            {
+                icono: "🛒",
+                titulo: "Ventas",
+                descripcion: "Registrar ventas y descontar productos del inventario.",
+                enlace: "ventas.html",
+                boton: "Registrar"
+            },
+            {
+                icono: "📊",
+                titulo: "Reportes",
+                descripcion: "Consultar reportes de inventario, compras, ventas y stock bajo.",
+                enlace: "reportes.html",
+                boton: "Ver reportes"
+            }
+        ],
+
+        VENDEDOR: [
+            {
+                icono: "🛒",
+                titulo: "Registrar venta",
+                descripcion: "Registrar ventas realizadas a clientes y consultar productos disponibles.",
+                enlace: "ventas.html",
+                boton: "Registrar venta"
+            },
+            {
+                icono: "📦",
+                titulo: "Consultar productos",
+                descripcion: "Ver productos disponibles, precios y existencias en inventario.",
+                enlace: "productos.html",
+                boton: "Consultar"
+            },
+            {
+                icono: "📋",
+                titulo: "Consultar inventario",
+                descripcion: "Revisar existencias antes de realizar una venta.",
+                enlace: "productos.html",
+                boton: "Ver inventario"
+            }
+        ],
+
+        BODEGUERO: [
+            {
+                icono: "📦",
+                titulo: "Gestión de productos",
+                descripcion: "Registrar productos, actualizar información y controlar existencias.",
+                enlace: "productos.html",
+                boton: "Ingresar"
+            },
+            {
+                icono: "📥",
+                titulo: "Registrar compras",
+                descripcion: "Registrar entradas de productos provenientes de proveedores.",
+                enlace: "compras.html",
+                boton: "Registrar compra"
+            },
+            {
+                icono: "🚚",
+                titulo: "Proveedores",
+                descripcion: "Consultar y administrar proveedores de la ferretería.",
+                enlace: "proveedores.html",
+                boton: "Gestionar"
+            },
+            {
+                icono: "⚠️",
+                titulo: "Stock bajo",
+                descripcion: "Revisar productos con bajo nivel de existencia.",
+                enlace: "reportes.html",
+                boton: "Ver stock"
+            }
+        ]
+    };
+
+    function cargarPanel() {
+        const contenedor = document.getElementById("modulosSistema");
+        const descripcionRol = document.getElementById("descripcionRol");
+        const tituloPanel = document.getElementById("tituloPanel");
+        const descripcionPanel = document.getElementById("descripcionPanel");
+        const panelTecnico = document.getElementById("panelTecnico");
+
+        let modulos = modulosPorRol[rol] || modulosPorRol.ADMIN;
+
+        if (rol === "ADMIN") {
+            tituloPanel.textContent = "Panel del Administrador";
+            descripcionPanel.textContent = "Acceso completo para administrar usuarios, productos, inventario, proveedores, compras, ventas y reportes.";
+            descripcionRol.textContent = "Acceso completo al sistema";
+            panelTecnico.style.display = "block";
+        } else if (rol === "VENDEDOR") {
+            tituloPanel.textContent = "Panel del Vendedor";
+            descripcionPanel.textContent = "Acceso para registrar ventas y consultar productos disponibles.";
+            descripcionRol.textContent = "Acceso a ventas e inventario";
+            panelTecnico.style.display = "none";
+        } else if (rol === "BODEGUERO") {
+            tituloPanel.textContent = "Panel del Bodeguero";
+            descripcionPanel.textContent = "Acceso para gestionar productos, compras, proveedores y stock.";
+            descripcionRol.textContent = "Acceso al control de bodega e inventario";
+            panelTecnico.style.display = "none";
+        }
+
+        contenedor.innerHTML = "";
+
+        modulos.forEach(modulo => {
+            contenedor.innerHTML += `
+                <div class="card">
+                    <div class="icon">${modulo.icono}</div>
+                    <h3>${modulo.titulo}</h3>
+                    <p>${modulo.descripcion}</p>
+                    <a href="${modulo.enlace}">${modulo.boton}</a>
+                </div>
+            `;
+        });
+    }
+
+    function cerrarSesion() {
+        localStorage.clear();
+        window.location.href = "index.html";
+    }
+
+    cargarPanel();
+</script>
+
+</body>
+</html>

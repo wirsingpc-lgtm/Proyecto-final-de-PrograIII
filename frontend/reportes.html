@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Reportes | Ferretería San Isidro</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: Arial, Helvetica, sans-serif; }
+        body { background: #f3f4f6; color: #1f2937; }
+        header { background: #1f2937; color: white; padding: 18px 40px; display: flex; justify-content: space-between; align-items: center; }
+        .logo { font-size: 24px; font-weight: bold; }
+        .logo span { color: #facc15; }
+        nav a { color: white; text-decoration: none; margin-left: 25px; font-weight: bold; }
+        nav a:hover { color: #facc15; }
+        .container { width: 90%; max-width: 1150px; margin: 35px auto; }
+        .section-title { margin-bottom: 20px; font-size: 26px; border-left: 6px solid #facc15; padding-left: 12px; }
+        button { background: #facc15; color: #111827; border: none; padding: 11px 18px; border-radius: 8px; font-weight: bold; cursor: pointer; margin: 8px 8px 18px 0; }
+        button:hover { background: #eab308; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 20px; }
+        .card { background: white; border-radius: 14px; padding: 22px; box-shadow: 0 4px 12px rgba(0,0,0,0.08); border-top: 5px solid #dc2626; }
+        .card h3 { margin-bottom: 10px; }
+        .card p { margin: 6px 0; color: #4b5563; }
+        .alerta { background: #fee2e2; color: #991b1b; padding: 12px; border-radius: 10px; font-weight: bold; margin-bottom: 18px; }
+        .ok { background: #dcfce7; color: #166534; padding: 12px; border-radius: 10px; font-weight: bold; margin-bottom: 18px; }
+        .resumen { background: white; padding: 22px; border-radius: 14px; box-shadow: 0 4px 12px rgba(0,0,0,0.08); margin-bottom: 25px; }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="logo">Ferretería <span>San Isidro</span></div>
+    <nav>
+        <a href="dashboard.html">Inicio</a>
+        <a href="productos.html">Productos</a>
+        <a href="compras.html">Compras</a>
+        <a href="reportes.html">Reportes</a>
+        <a href="#" onclick="cerrarSesion()">Salir</a>
+    </nav>
+</header>
+
+<main class="container">
+
+    <h2 class="section-title">Reportes de inventario</h2>
+
+    <div class="resumen">
+        <h3>Valor total del inventario</h3>
+        <p id="valorInventario">Cargando...</p>
+    </div>
+
+    <h2 class="section-title">Productos con stock bajo</h2>
+
+    <button onclick="cargarStockBajo()">Actualizar stock bajo</button>
+
+    <div id="mensajeStock"></div>
+    <div class="grid" id="stockVista"></div>
+
+</main>
+
+<script>
+    if (!localStorage.getItem("tokenJWT")) {
+        window.location.href = "index.html";
+    }
+
+    function cerrarSesion() {
+        localStorage.clear();
+        window.location.href = "index.html";
+    }
+
+    async function cargarValorInventario() {
+        try {
+            const respuesta = await fetch("/reportes/valor-inventario");
+            const data = await respuesta.json();
+
+            const valor = data.valor_total_inventario || 0;
+
+            document.getElementById("valorInventario").innerHTML =
+                `<strong>Q${Number(valor).toFixed(2)}</strong>`;
+        } catch (error) {
+            document.getElementById("valorInventario").textContent =
+                "No se pudo cargar el valor del inventario.";
+        }
+    }
+
+    async function cargarStockBajo() {
+        try {
+            const respuesta = await fetch("/reportes/stock-bajo");
+            const productos = await respuesta.json();
+
+            const mensaje = document.getElementById("mensajeStock");
+            const contenedor = document.getElementById("stockVista");
+
+            contenedor.innerHTML = "";
+
+            if (productos.length === 0) {
+                mensaje.innerHTML = `<div class="ok">No hay productos con stock bajo.</div>`;
+                return;
+            }
+
+            mensaje.innerHTML = `<div class="alerta">Hay ${productos.length} producto(s) con stock bajo.</div>`;
+
+            productos.forEach(producto => {
+                contenedor.innerHTML += `
+                    <div class="card">
+                        <h3>${producto.nombre}</h3>
+                        <p><strong>Código:</strong> ${producto.codigo}</p>
+                        <p><strong>Stock actual:</strong> ${producto.stock}</p>
+                        <p><strong>Stock mínimo:</strong> ${producto.stock_minimo}</p>
+                        <p><strong>Precio venta:</strong> Q${producto.precio_venta}</p>
+                    </div>
+                `;
+            });
+
+        } catch (error) {
+            document.getElementById("mensajeStock").innerHTML =
+                `<div class="alerta">Error al cargar reporte de stock bajo.</div>`;
+        }
+    }
+
+    cargarValorInventario();
+    cargarStockBajo();
+</script>
+
+</body>
+</html>
